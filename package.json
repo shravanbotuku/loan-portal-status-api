@@ -1,0 +1,13 @@
+{
+  "name": "loan-portal-status-api",
+  "version": "0.1.0",
+  "description": "Application status for customers (synthetic loan-portal example)",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/index.js",
+    "stub": "node stub/index.js",
+    "test": "node --test test/"
+  }
+}
