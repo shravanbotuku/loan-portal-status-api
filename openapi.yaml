@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: loan-portal status-api
+  version: 1.0.0
+  description: Application status for customers (synthetic data). Called by `web` inside the loan-portal namespace. Not exposed outside the cluster.
+servers:
+  - url: http://status-api.loan-portal.svc.cluster.local
+paths:
+  /v1/applications/{id}/status:
+    get:
+      summary: Latest status of one application
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Status" }
+        "400":
+          description: The id is not a UUID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: No application with this id
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "502":
+          description: loan-review did not answer correctly (down, slow or bad reply); try again later
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        "200": { description: The process is running }
+  /readyz:
+    get:
+      summary: Readiness (does not depend on loan-review)
+      responses:
+        "200": { description: Ready to serve }
+        "503": { description: Shutting down }
+  /metrics:
+    get:
+      summary: Prometheus text format
+      responses:
+        "200": { description: Metrics }
+components:
+  schemas:
+    Status:
+      type: object
+      required: [applicationId, status, decidedAt, reason]
+      properties:
+        applicationId: { type: string, format: uuid }
+        status: { type: string, enum: [submitted, approved, rejected] }
+        decidedAt: { type: string, format: date-time, nullable: true }
+        reason: { type: string, nullable: true }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
