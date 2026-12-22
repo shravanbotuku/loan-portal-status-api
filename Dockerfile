@@ -1,6 +1,8 @@
 # Build stage: the service has no npm dependencies, so there is nothing to install.
 # This stage only copies the code in and checks that it parses.
-FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
+# It runs on the builder's own CPU (BUILDPLATFORM): the only RUN is a syntax check and the files
+# copied out are plain text, so amd64 and arm64 get the same result and no emulation (QEMU) is needed.
+FROM --platform=$BUILDPLATFORM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 WORKDIR /app
 COPY package.json ./
 COPY src ./src
