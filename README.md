@@ -62,8 +62,17 @@ Logs are one JSON line per request on stdout (with a request id, also returned a
 
 `Dockerfile` is multi-stage with digest-pinned bases (a distroless Node image), runs as user 10001 and writes no files, so a read-only root filesystem works. Deploy values for the `charts/app` chart in `eks-platform-gitops` live in the separate `loan-portal-deploy` repo (folder `status-api/`), not here.
 
+## Build and release
+
+The workflow is [.github/workflows/ci.yml](.github/workflows/ci.yml); the shared checks are in [scripts/check.sh](scripts/check.sh) (needs Docker with buildx: `bash scripts/check.sh`).
+
+- **Pull request** (job `ci`): unit tests (in the Node image the Dockerfile pins), then the image is built for `linux/amd64` and `linux/arm64` and each is scanned with Trivy; any HIGH or CRITICAL finding that has a fix available fails the job (findings with no fix yet are ignored). Nothing is pushed and the job never logs in to AWS.
+- **Main** (job `release`, on push or a manual run): the same checks, then a login to AWS with GitHub OIDC (no stored keys), and a push of one multi-platform image to the ECR repository `loan-portal-status-api` in us-east-1. If the tag already exists in ECR the job stops without pushing. The job summary shows the digest of the pushed image index.
+- **Tag**: `git-<full commit sha>`, one per commit and nothing else (no `latest`). Tags are immutable in ECR.
+- **Not done yet**: image signing, an SBOM, and writing the digest into the deploy repository. The workflow has not run yet.
+
 ## Known limits
 
 - Service-to-service authentication relies on network policy only (no mTLS or signed tokens yet).
 - The Docker image has not been built here yet (Docker is not installed on the author's machine).
-- CI beyond the repository security check, image scanning and policy checks of the rendered chart come later.
+- No chart policy check in CI yet. The image build, scan and push workflow is new and has not run yet.
