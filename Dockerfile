@@ -10,7 +10,7 @@ RUN node --check src/index.js
 
 # Run stage: distroless has no shell and no package manager.
 # The digest names the multi-arch index, so amd64 and arm64 both resolve.
-FROM gcr.io/distroless/nodejs26-debian13@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
+FROM gcr.io/distroless/nodejs26-debian13@sha256:351a33934f885827006929ac6195ad0b6dacd860f039285affa9ff7f23daa578
 WORKDIR /app
 COPY --from=build /app /app
 # Numeric user, so Kubernetes can check it is not root. The app writes no files,
