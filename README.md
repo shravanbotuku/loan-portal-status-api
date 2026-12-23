@@ -1,6 +1,6 @@
 # loan-portal-status-api
 
-> Work in progress. Phase 1 only (runs offline against a stub). Nothing here is a measured result.
+> Work in progress. CI builds and pushes an image to ECR from `main`, but nothing has been deployed to a cluster. Locally it runs offline against a stub. Nothing here is a measured result.
 
 Status API of the synthetic loan-portal application (Node.js): application status for customers, read from loan-review.
 
@@ -69,10 +69,9 @@ The workflow is [.github/workflows/ci.yml](.github/workflows/ci.yml); the shared
 - **Pull request** (job `ci`): unit tests (in the Node image the Dockerfile pins), then the image is built for `linux/amd64` and `linux/arm64` and each is scanned with Trivy; any HIGH or CRITICAL finding that has a fix available fails the job (findings with no fix yet are ignored). Nothing is pushed and the job never logs in to AWS.
 - **Main** (job `release`, on push or a manual run): the same checks, then a login to AWS with GitHub OIDC (no stored keys), and a push of one multi-platform image to the ECR repository `loan-portal-status-api` in us-east-1. If the tag already exists in ECR the job stops without pushing. The job summary shows the digest of the pushed image index.
 - **Tag**: `git-<full commit sha>`, one per commit and nothing else (no `latest`). Tags are immutable in ECR.
-- **Not done yet**: image signing, an SBOM, and writing the digest into the deploy repository. The workflow has not run yet.
+- **Not done yet**: image signing, an SBOM, and writing the digest into the deploy repository. The workflow has run on `main` and pushed an image to ECR; nothing has been deployed to a cluster.
 
 ## Known limits
 
 - Service-to-service authentication relies on network policy only (no mTLS or signed tokens yet).
-- The Docker image has not been built here yet (Docker is not installed on the author's machine).
-- No chart policy check in CI yet. The image build, scan and push workflow is new and has not run yet.
+- No chart policy check in CI yet.
